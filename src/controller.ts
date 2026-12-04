@@ -1,4 +1,4 @@
-import { formatHeader, formatSeekbar, truncateByDisplayWidth } from './display/format';
+import { formatHeader, formatSeekbarParts, truncateByDisplayWidth } from './display/format';
 import type { G2DisplayRenderer } from './display/g2Renderer';
 import { getThreeLineLyrics } from './lyrics/lrc';
 import type { LrcLibClient } from './lyrics/lrclib';
@@ -168,7 +168,9 @@ export class SpotifyViewerController {
         lyricPrev: '',
         lyricCurrent: 'スマホ側のEven Hub画面から\nSpotifyにログインしてください',
         lyricNext: '',
-        seekbar: '',
+        seekTime: '',
+        seekBar: '',
+        seekDuration: '',
       };
     }
 
@@ -178,7 +180,9 @@ export class SpotifyViewerController {
         lyricPrev: '',
         lyricCurrent: '再生中の楽曲がありません',
         lyricNext: '',
-        seekbar: this.errorBanner ?? 'Spotifyで楽曲を再生してください',
+        seekTime: '',
+        seekBar: this.errorBanner ?? 'Spotifyで楽曲を再生してください',
+        seekDuration: '',
       };
     }
 
@@ -194,7 +198,9 @@ export class SpotifyViewerController {
         lyricPrev: '',
         lyricCurrent: '歌詞表示・お気に入り操作は楽曲のみ対応',
         lyricNext: '',
-        seekbar: this.errorBanner ?? '',
+        seekTime: '',
+        seekBar: this.errorBanner ?? '',
+        seekDuration: '',
       };
     }
 
@@ -224,16 +230,18 @@ export class SpotifyViewerController {
       lyricCurrent = '（同期歌詞が見つかりません）';
     }
 
-    const seekbar =
-      this.errorBanner ??
-      formatSeekbar(this.playback.isPlaying, estimatedProgressMs, track.durationMs);
+    const seekParts = this.errorBanner
+      ? { seekTime: '', seekBar: this.errorBanner, seekDuration: '' }
+      : formatSeekbarParts(this.playback.isPlaying, estimatedProgressMs, track.durationMs);
 
     return {
       header,
       lyricPrev,
       lyricCurrent,
       lyricNext,
-      seekbar,
+      seekTime: seekParts.seekTime,
+      seekBar: seekParts.seekBar,
+      seekDuration: seekParts.seekDuration,
     };
   }
 

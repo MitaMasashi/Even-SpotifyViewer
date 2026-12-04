@@ -19,7 +19,9 @@ export const CONTAINER_IDS = {
   lyricPrev: 2,
   lyricCurrent: 3,
   lyricNext: 4,
-  seekbar: 5,
+  seekTime: 5,
+  seekBar: 6,
+  seekDuration: 7,
 } as const;
 
 export const CONTAINER_NAMES = {
@@ -27,16 +29,18 @@ export const CONTAINER_NAMES = {
   lyricPrev: 'lyric_prev',
   lyricCurrent: 'lyric_curr',
   lyricNext: 'lyric_next',
-  seekbar: 'seekbar',
+  seekTime: 'seek_time',
+  seekBar: 'seek_bar',
+  seekDuration: 'seek_dur',
 } as const;
 
 /**
- * 576×288 px の Even G2 ディスプレイ用 5コンテナ構成を生成する。
+ * 576×288 px の Even G2 ディスプレイ用 7コンテナ構成を生成する。
  * - header: 楽曲名・お気に入り・アーティスト名（輝度4）
  * - lyricPrev: 前の行の歌詞（輝度2）
  * - lyricCurrent: 現在の行の歌詞（輝度4 + 枠線強調 + イベントキャプチャ）
  * - lyricNext: 次の行の歌詞（輝度2）
- * - seekbar: 再生アイコン・時刻・テキストシークバー（輝度3）
+ * - seekTime / seekBar / seekDuration: 固定座標で分離し、数字幅によるバーの横ブレを防止（輝度3）
  */
 export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStartUpPageContainer {
   const textObjects = [
@@ -101,16 +105,44 @@ export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStart
     new TextContainerProperty({
       xPosition: 0,
       yPosition: 238,
-      width: G2_DISPLAY_WIDTH,
+      width: 120,
       height: 50,
       borderWidth: 0,
       paddingLength: 2,
-      containerID: CONTAINER_IDS.seekbar,
-      containerName: CONTAINER_NAMES.seekbar,
+      containerID: CONTAINER_IDS.seekTime,
+      containerName: CONTAINER_NAMES.seekTime,
       isEventCapture: 0,
       zOrderIndex: 5,
       textColor: 3,
-      content: initial.seekbar,
+      content: initial.seekTime,
+    }),
+    new TextContainerProperty({
+      xPosition: 124,
+      yPosition: 238,
+      width: 360,
+      height: 50,
+      borderWidth: 0,
+      paddingLength: 2,
+      containerID: CONTAINER_IDS.seekBar,
+      containerName: CONTAINER_NAMES.seekBar,
+      isEventCapture: 0,
+      zOrderIndex: 6,
+      textColor: 3,
+      content: initial.seekBar,
+    }),
+    new TextContainerProperty({
+      xPosition: 488,
+      yPosition: 238,
+      width: 88,
+      height: 50,
+      borderWidth: 0,
+      paddingLength: 2,
+      containerID: CONTAINER_IDS.seekDuration,
+      containerName: CONTAINER_NAMES.seekDuration,
+      isEventCapture: 0,
+      zOrderIndex: 7,
+      textColor: 3,
+      content: initial.seekDuration,
     }),
   ];
 
@@ -234,7 +266,9 @@ export class G2DisplayRenderer {
       { key: 'lyricPrev', id: CONTAINER_IDS.lyricPrev, name: CONTAINER_NAMES.lyricPrev },
       { key: 'lyricCurrent', id: CONTAINER_IDS.lyricCurrent, name: CONTAINER_NAMES.lyricCurrent },
       { key: 'lyricNext', id: CONTAINER_IDS.lyricNext, name: CONTAINER_NAMES.lyricNext },
-      { key: 'seekbar', id: CONTAINER_IDS.seekbar, name: CONTAINER_NAMES.seekbar },
+      { key: 'seekTime', id: CONTAINER_IDS.seekTime, name: CONTAINER_NAMES.seekTime },
+      { key: 'seekBar', id: CONTAINER_IDS.seekBar, name: CONTAINER_NAMES.seekBar },
+      { key: 'seekDuration', id: CONTAINER_IDS.seekDuration, name: CONTAINER_NAMES.seekDuration },
     ];
 
     for (const { key, id, name } of pairs) {

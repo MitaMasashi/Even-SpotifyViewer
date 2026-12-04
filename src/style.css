@@ -109,10 +109,18 @@ header h1 {
   white-space: pre-wrap;
 }
 
-.g2-seekbar {
+.g2-seekbar-row {
   color: #42cc60;
   font-size: 0.82rem;
   margin-top: auto;
+  display: grid;
+  grid-template-columns: 76px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.g2-seek-dur {
+  text-align: right;
 }
 
 label {

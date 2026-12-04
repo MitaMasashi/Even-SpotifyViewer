@@ -24,7 +24,9 @@ function updatePreview(snapshot: DisplaySnapshot): void {
   byId<HTMLDivElement>('pv-prev').textContent = snapshot.lyricPrev;
   byId<HTMLDivElement>('pv-curr').textContent = snapshot.lyricCurrent;
   byId<HTMLDivElement>('pv-next').textContent = snapshot.lyricNext;
-  byId<HTMLDivElement>('pv-seek').textContent = snapshot.seekbar;
+  byId<HTMLSpanElement>('pv-seek-time').textContent = snapshot.seekTime;
+  byId<HTMLSpanElement>('pv-seek-bar').textContent = snapshot.seekBar;
+  byId<HTMLSpanElement>('pv-seek-dur').textContent = snapshot.seekDuration;
 }
 
 function setStatus(message: string): void {

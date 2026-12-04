@@ -6,20 +6,25 @@ import {
 } from '../display/g2Renderer';
 
 describe('buildStartUpPageContainer', () => {
-  it('5コンテナ構成がSDKバリデーションを通過する', () => {
+  it('7コンテナ構成がSDKバリデーションを通過する', () => {
     const page = buildStartUpPageContainer({
       header: '[★] Track\nArtist',
       lyricPrev: 'prev',
       lyricCurrent: '▶ current',
       lyricNext: 'next',
-      seekbar: '▶ 0:30  ━━●────  1:00',
+      seekTime: '▶ 0:30',
+      seekBar: '━━●────',
+      seekDuration: '1:00',
     });
 
-    expect(page.containerTotalNum).toBe(5);
-    expect(page.textObject).toHaveLength(5);
+    expect(page.containerTotalNum).toBe(7);
+    expect(page.textObject).toHaveLength(7);
     expect(page.textObject?.[2].isEventCapture).toBe(1);
     expect(page.textObject?.[2].textColor).toBe(4);
     expect(page.textObject?.[1].textColor).toBe(2);
+    expect(page.textObject?.[4].xPosition).toBe(0);
+    expect(page.textObject?.[5].xPosition).toBe(124);
+    expect(page.textObject?.[6].xPosition).toBe(488);
   });
 });
 

@@ -40,16 +40,22 @@ export function truncateByDisplayWidth(text: string, maxUnits: number): string {
   return result;
 }
 
+export interface SeekbarParts {
+  seekTime: string;
+  seekBar: string;
+  seekDuration: string;
+}
+
 /**
- * Even G2 向けテキストシークバーを生成する。
- * 例: "▶ 1:23  ━━━━━●──────────────  3:45"
+ * Even G2 向けテキストシークバーを「経過時間」「バー」「総再生時間」の3要素に分割して生成する。
+ * コンテナを分離することで、プロポーショナルフォントによるバーの横ブレを防ぐ。
  */
-export function formatSeekbar(
+export function formatSeekbarParts(
   isPlaying: boolean,
   progressMs: number,
   durationMs: number,
-  barLength = 20,
-): string {
+  barLength = 16,
+): SeekbarParts {
   const icon = isPlaying ? '▶' : '❚❚';
   const safeDuration = Math.max(0, durationMs);
   const clampedProgress = Math.min(Math.max(0, progressMs), safeDuration || progressMs);
@@ -58,9 +64,12 @@ export function formatSeekbar(
   const knobIndex = Math.min(barLength - 1, Math.max(0, Math.round(ratio * (barLength - 1))));
   const filled = '━'.repeat(knobIndex);
   const remaining = '─'.repeat(Math.max(0, barLength - 1 - knobIndex));
-  const bar = `${filled}●${remaining}`;
 
-  return `${icon} ${formatTime(clampedProgress)}  ${bar}  ${formatTime(safeDuration)}`;
+  return {
+    seekTime: `${icon} ${formatTime(clampedProgress)}`,
+    seekBar: `${filled}●${remaining}`,
+    seekDuration: formatTime(safeDuration),
+  };
 }
 
 /**

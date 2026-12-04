@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatHeader,
-  formatSeekbar,
+  formatSeekbarParts,
   formatTime,
   truncateByDisplayWidth,
 } from '../display/format';
@@ -21,15 +21,23 @@ describe('truncateByDisplayWidth', () => {
   });
 });
 
-describe('formatSeekbar', () => {
-  it('再生中アイコン・時間・テキストシークバーを生成する', () => {
-    const bar = formatSeekbar(true, 90_000, 180_000, 11);
-    expect(bar).toBe('▶ 1:30  ━━━━━●─────  3:00');
+describe('formatSeekbarParts', () => {
+  it('再生中アイコン・時間・テキストシークバーを3要素に分割して生成する', () => {
+    const parts = formatSeekbarParts(true, 90_000, 180_000, 11);
+    expect(parts).toEqual({
+      seekTime: '▶ 1:30',
+      seekBar: '━━━━━●─────',
+      seekDuration: '3:00',
+    });
   });
 
   it('一時停止アイコンを反映する', () => {
-    const bar = formatSeekbar(false, 0, 60_000, 5);
-    expect(bar).toBe('❚❚ 0:00  ●────  1:00');
+    const parts = formatSeekbarParts(false, 0, 60_000, 5);
+    expect(parts).toEqual({
+      seekTime: '❚❚ 0:00',
+      seekBar: '●────',
+      seekDuration: '1:00',
+    });
   });
 });
 

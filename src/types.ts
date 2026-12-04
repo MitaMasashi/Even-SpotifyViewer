@@ -54,5 +54,7 @@ export interface DisplaySnapshot {
   lyricPrev: string;
   lyricCurrent: string;
   lyricNext: string;
-  seekbar: string;
+  seekTime: string;
+  seekBar: string;
+  seekDuration: string;
 }
