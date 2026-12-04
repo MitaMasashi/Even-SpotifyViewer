@@ -62,7 +62,7 @@ export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStart
       xPosition: 0,
       yPosition: 68,
       width: G2_DISPLAY_WIDTH,
-      height: 46,
+      height: 42,
       borderWidth: 0,
       paddingLength: 4,
       containerID: CONTAINER_IDS.lyricPrev,
@@ -70,13 +70,13 @@ export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStart
       isEventCapture: 0,
       zOrderIndex: 2,
       textColor: 2,
-      content: initial.lyricPrev,
+      content: initial.lyricPrev || ' ',
     }),
     new TextContainerProperty({
       xPosition: 0,
-      yPosition: 118,
+      yPosition: 114,
       width: G2_DISPLAY_WIDTH,
-      height: 64,
+      height: 72,
       borderWidth: 1,
       borderColor: 4,
       borderRadius: 4,
@@ -86,13 +86,13 @@ export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStart
       isEventCapture: 1,
       zOrderIndex: 3,
       textColor: 4,
-      content: initial.lyricCurrent,
+      content: initial.lyricCurrent || ' ',
     }),
     new TextContainerProperty({
       xPosition: 0,
-      yPosition: 186,
+      yPosition: 190,
       width: G2_DISPLAY_WIDTH,
-      height: 46,
+      height: 42,
       borderWidth: 0,
       paddingLength: 4,
       containerID: CONTAINER_IDS.lyricNext,
@@ -100,7 +100,7 @@ export function buildStartUpPageContainer(initial: DisplaySnapshot): CreateStart
       isEventCapture: 0,
       zOrderIndex: 4,
       textColor: 2,
-      content: initial.lyricNext,
+      content: initial.lyricNext || ' ',
     }),
     new TextContainerProperty({
       xPosition: 0,
@@ -273,13 +273,15 @@ export class G2DisplayRenderer {
 
     for (const { key, id, name } of pairs) {
       if (!prev || prev[key] !== next[key]) {
+        // Even G2 実機では空文字("")だと前回バッファがクリアされず残るため、空白1文字で上書きする
+        const content = next[key].length > 0 ? next[key] : ' ';
         upgrades.push(
           new TextContainerUpgrade({
             containerID: id,
             containerName: name,
             contentOffset: 0,
-            contentLength: next[key].length,
-            content: next[key],
+            contentLength: content.length,
+            content,
           }),
         );
       }

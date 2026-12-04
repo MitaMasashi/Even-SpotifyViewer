@@ -9,6 +9,11 @@ export function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+function getCharDisplayWidth(ch: string): number {
+  const code = ch.codePointAt(0) ?? 0;
+  return code > 0x7f ? 2 : 1;
+}
+
 /**
  * 全角=2、半角=1 として表示幅を概算し、上限を超える場合は末尾を "..." で省略する。
  */
@@ -21,14 +26,12 @@ export function truncateByDisplayWidth(text: string, maxUnits: number): string {
   let width = 0;
   let result = '';
   for (const ch of normalized) {
-    const code = ch.codePointAt(0) ?? 0;
-    const charWidth = code > 0x7f ? 2 : 1;
+    const charWidth = getCharDisplayWidth(ch);
     if (width + charWidth > maxUnits) {
       // "..." (幅3) が収まるように後ろを調整
       while (result.length > 0 && width + 3 > maxUnits) {
         const last = [...result].pop()!;
-        const lastCode = last.codePointAt(0) ?? 0;
-        width -= lastCode > 0x7f ? 2 : 1;
+        width -= getCharDisplayWidth(last);
         result = result.slice(0, result.length - last.length);
       }
       return `${result}...`;
@@ -38,6 +41,66 @@ export function truncateByDisplayWidth(text: string, maxUnits: number): string {
   }
 
   return result;
+}
+
+/**
+ * 指定幅・最大行数に収まるように折り返し、最終行のみ収まらない場合に "..." で省略する。
+ */
+export function wrapTextByDisplayWidth(
+  text: string,
+  maxUnitsPerLine: number,
+  maxLines = 2,
+): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (!normalized || maxLines <= 1) {
+    return truncateByDisplayWidth(normalized, maxUnitsPerLine);
+  }
+
+  const lines: string[] = [];
+  let remaining = normalized;
+
+  while (remaining.length > 0 && lines.length < maxLines) {
+    const isLastLine = lines.length === maxLines - 1;
+    if (isLastLine) {
+      lines.push(truncateByDisplayWidth(remaining, maxUnitsPerLine));
+      break;
+    }
+
+    let width = 0;
+    let splitIdx = 0;
+    let lastSpaceIdx = -1;
+    const chars = [...remaining];
+
+    for (let i = 0; i < chars.length; i += 1) {
+      const ch = chars[i];
+      const cw = getCharDisplayWidth(ch);
+      if (width + cw > maxUnitsPerLine) {
+        break;
+      }
+      width += cw;
+      splitIdx = i + 1;
+      if (ch === ' ') {
+        lastSpaceIdx = i;
+      }
+    }
+
+    if (splitIdx >= chars.length) {
+      lines.push(remaining);
+      remaining = '';
+      break;
+    }
+
+    // 英語などスペース区切りが近い位置にあれば単語の途中で切らない
+    const breakAt =
+      lastSpaceIdx > 0 && lastSpaceIdx >= Math.floor(splitIdx * 0.6)
+        ? lastSpaceIdx
+        : splitIdx;
+
+    lines.push(chars.slice(0, breakAt).join('').trimEnd());
+    remaining = chars.slice(breakAt).join('').trimStart();
+  }
+
+  return lines.join('\n');
 }
 
 export interface SeekbarParts {

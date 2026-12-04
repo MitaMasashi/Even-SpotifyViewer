@@ -1,4 +1,9 @@
-import { formatHeader, formatSeekbarParts, truncateByDisplayWidth } from './display/format';
+import {
+  formatHeader,
+  formatSeekbarParts,
+  truncateByDisplayWidth,
+  wrapTextByDisplayWidth,
+} from './display/format';
 import type { G2DisplayRenderer } from './display/g2Renderer';
 import { getThreeLineLyrics } from './lyrics/lrc';
 import type { LrcLibClient } from './lyrics/lrclib';
@@ -223,9 +228,9 @@ export class SpotifyViewerController {
       lyricCurrent = '♪ Instrumental';
     } else if (this.lyrics.status === 'synced') {
       const three = getThreeLineLyrics(this.lyrics.lines, estimatedProgressMs);
-      lyricPrev = truncateByDisplayWidth(three.prev, 42);
-      lyricCurrent = `▶ ${truncateByDisplayWidth(three.current, 38)}`;
-      lyricNext = truncateByDisplayWidth(three.next, 42);
+      lyricPrev = truncateByDisplayWidth(three.prev, 50);
+      lyricCurrent = wrapTextByDisplayWidth(`▶ ${three.current}`, 46, 2);
+      lyricNext = truncateByDisplayWidth(three.next, 50);
     } else {
       lyricCurrent = '（同期歌詞が見つかりません）';
     }
