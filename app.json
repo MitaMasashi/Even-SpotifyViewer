@@ -1,0 +1,24 @@
+{
+  "package_id": "com.spotifyviewer.eveng2",
+  "edition": "202601",
+  "name": "SpotifyViewer",
+  "version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Spotify再生情報の取得・お気に入り操作およびLRCLIBからの同期歌詞取得のためにネットワークへアクセスします。",
+      "whitelist": [
+        "https://accounts.spotify.com",
+        "https://api.spotify.com",
+        "https://lrclib.net"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "ja",
+    "en"
+  ]
+}
