@@ -1,6 +1,7 @@
 import {
   CreateStartUpPageContainer,
   OsEventTypeList,
+  RebuildPageContainer,
   StartUpPageCreateResult,
   TextContainerProperty,
   TextContainerUpgrade,
@@ -164,14 +165,28 @@ export class G2DisplayRenderer {
     this.bridge = bridge;
   }
 
-  async initialize(initial: DisplaySnapshot): Promise<StartUpPageCreateResult> {
+  async initialize(initial: DisplaySnapshot): Promise<boolean> {
     const page = buildStartUpPageContainer(initial);
     const result = await this.bridge.createStartUpPageContainer(page);
     if (result === StartUpPageCreateResult.success) {
       this.initialized = true;
       this.lastSnapshot = { ...initial };
+      return true;
     }
-    return result;
+
+    // OAuth リダイレクト等で WebView が再読み込みされた場合、既にページが存在するため rebuild で再構築する
+    const rebuildPage = new RebuildPageContainer({
+      containerTotalNum: page.containerTotalNum,
+      textObject: page.textObject,
+    });
+    const rebuilt = await this.bridge.rebuildPageContainer(rebuildPage);
+    if (rebuilt) {
+      this.initialized = true;
+      this.lastSnapshot = { ...initial };
+      return true;
+    }
+
+    return false;
   }
 
   /**

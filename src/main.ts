@@ -1,6 +1,5 @@
 import './style.css';
 import {
-  StartUpPageCreateResult,
   waitForEvenAppBridge,
   type EvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
@@ -97,11 +96,11 @@ async function bootstrap(): Promise<void> {
 
   if (bridge) {
     const renderer = new G2DisplayRenderer(bridge);
-    const initResult = await renderer.initialize(controller.buildCurrentSnapshot());
-    if (initResult === StartUpPageCreateResult.success) {
+    const ok = await renderer.initialize(controller.buildCurrentSnapshot());
+    if (ok) {
       controller.setRenderer(renderer);
     } else {
-      setStatus(`G2 画面初期化に失敗しました (code: ${String(initResult)})`);
+      setStatus('G2 画面初期化に失敗しました。');
     }
 
     bridge.onEvenHubEvent((event) => {

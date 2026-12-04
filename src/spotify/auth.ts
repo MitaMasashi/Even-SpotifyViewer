@@ -62,6 +62,13 @@ export class SpotifyAuthService {
       throw new Error('Spotify Client ID が未設定です。');
     }
 
+    const redirectUri = getRedirectUri();
+    if (new URL(redirectUri).hostname === 'localhost') {
+      throw new Error(
+        'Spotify は "localhost" の Redirect URI を許可していません。http://127.0.0.1:5173/ で開き直してください。',
+      );
+    }
+
     const verifier = generateRandomString(48);
     const state = generateRandomString(16);
     const challenge = await createCodeChallenge(verifier);
@@ -71,7 +78,7 @@ export class SpotifyAuthService {
       response_type: 'code',
       client_id: trimmed,
       scope: SPOTIFY_SCOPES.join(' '),
-      redirect_uri: getRedirectUri(),
+      redirect_uri: redirectUri,
       state,
       code_challenge_method: 'S256',
       code_challenge: challenge,
