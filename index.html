@@ -6,10 +6,58 @@
     <title>SpotifyViewer for Even G2</title>
   </head>
   <body>
-    <div id="app">
-      <h1>SpotifyViewer for Even G2</h1>
-      <p id="status">初期化中...</p>
-    </div>
+    <main class="container">
+      <header>
+        <h1>SpotifyViewer for Even G2</h1>
+        <span id="bridge-badge" class="badge">Bridge 待機中</span>
+      </header>
+
+      <section class="card">
+        <h2>Even G2 プレビュー（576×288）</h2>
+        <div class="g2-preview">
+          <div id="pv-header" class="g2-header">初期化中...</div>
+          <div id="pv-prev" class="g2-lyric-dim"></div>
+          <div id="pv-curr" class="g2-lyric-curr"></div>
+          <div id="pv-next" class="g2-lyric-dim"></div>
+          <div id="pv-seek" class="g2-seekbar"></div>
+        </div>
+        <div class="row">
+          <button id="btn-test-fav" type="button">★ お気に入り切替テスト</button>
+          <button id="btn-refresh" type="button">今すぐ同期</button>
+        </div>
+        <div id="status-line" class="status-line">初期化中...</div>
+      </section>
+
+      <section class="card">
+        <h2>Spotify 認証・設定</h2>
+        <label>
+          Spotify Client ID（BYOK 対応）
+          <input
+            id="input-client-id"
+            type="text"
+            placeholder="Spotify Developer Dashboard の Client ID を入力"
+            autocomplete="off"
+          />
+        </label>
+        <div class="hint">
+          Redirect URI（Spotify Dashboard に登録）:<br />
+          <code id="redirect-uri-text"></code>
+        </div>
+        <label>
+          Even G2 お気に入り操作ジェスチャー
+          <select id="select-gesture">
+            <option value="double_click">ダブルタップ（標準）</option>
+            <option value="long_press">長押し（競合時の代替）</option>
+            <option value="click">シングルタップ（競合時の代替）</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="btn-save-settings" type="button">設定を保存</button>
+          <button id="btn-login" class="primary" type="button">Spotify にログイン</button>
+          <button id="btn-logout" class="danger" type="button">ログアウト</button>
+        </div>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
